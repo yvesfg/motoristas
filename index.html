@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motoristas · RDR</title>
+<style>
+:root{
+  --bg:#0b0f14;--bg2:#131920;--bg3:#1a2230;--bg4:#212d3d;
+  --borda:#253040;--txt:#e8edf5;--txt2:#7d8fa3;--txt3:#3d5068;
+  --rr:#EC3237;--rrDk:#c0272b;--verde:#00c97a;--verdeDk:#009a5e;
+  --amarelo:#f59e0b;--azul:#3b82f6;--tg:#28a8ea;
+  --tag-sider:rgba(59,130,246,.18);--tag-bau:rgba(245,158,11,.18);
+  --tag-gran:rgba(139,92,246,.18);--tag-gb:rgba(6,182,212,.18);
+  --tag-ls:rgba(249,115,22,.18);--tag-bit:rgba(236,72,153,.18);
+  --tag-trk:rgba(16,185,129,.18);--tag-toco:rgba(99,102,241,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;font-size:13px;min-height:100vh;overflow:hidden;}
+
+/* ── HEADER ── */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--borda);padding:10px 18px;display:flex;align-items:center;gap:10px;height:52px;position:sticky;top:0;z-index:50;}
+.hdr-logo{font-size:15px;font-weight:800;color:var(--rr);letter-spacing:-.5px;}
+.hdr-sub{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;}
+.hdr-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:8px;padding:3px;margin-left:12px;}
+.htab{padding:5px 14px;border-radius:6px;border:none;cursor:pointer;font-size:11px;font-weight:600;background:transparent;color:var(--txt2);transition:all .15s;}
+.htab.active{background:var(--rr);color:#fff;}
+.hdr-stats{margin-left:auto;display:flex;gap:14px;}
+.hstat{text-align:right;}
+.hstat-v{font-size:15px;font-weight:700;color:var(--verde);line-height:1;}
+.hstat-l{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;}
+.emp-toggle{display:flex;gap:4px;background:var(--bg3);border-radius:20px;padding:3px;margin-left:8px;}
+.emp-btn{padding:3px 10px;border-radius:14px;border:none;cursor:pointer;font-size:11px;font-weight:600;background:transparent;color:var(--txt2);}
+.emp-btn.active{background:var(--rr);color:#fff;}
+
+/* ── TABS CONTENT ── */
+.tab-content{display:none;height:calc(100vh - 52px);}
+.tab-content.active{display:flex;}
+
+/* ══════════════════════════════════════════
+   ABA 1 — CONTATOS
+══════════════════════════════════════════ */
+.sb{width:228px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--borda);overflow-y:auto;display:flex;flex-direction:column;}
+.sb-sec{padding:10px 12px 4px;}
+.sb-ttl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);margin-bottom:7px;}
+.tipo-btn{width:100%;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:6px;border:none;background:transparent;color:var(--txt2);cursor:pointer;text-align:left;font-size:12px;margin-bottom:2px;}
+.tipo-btn:hover{background:var(--bg3);color:var(--txt);}
+.tipo-btn.active{background:var(--bg3);color:var(--txt);}
+.tipo-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tipo-btn .cnt{margin-left:auto;font-size:10px;background:var(--bg4);padding:1px 6px;border-radius:10px;color:var(--txt2);}
+.tipo-btn.active .cnt{background:var(--verde);color:#000;}
+.sb-sep{border:none;border-top:1px solid var(--borda);margin:6px 12px;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--borda);border-radius:6px;padding:6px 9px;color:var(--txt);font-size:12px;outline:none;}
+.fi:focus{border-color:var(--verde);}
+.fi::placeholder{color:var(--txt3);}
+.chk-row{display:flex;align-items:center;gap:6px;padding:3px 2px;}
+.chk-row label{font-size:11px;color:var(--txt2);cursor:pointer;}
+.chk-row input{accent-color:var(--verde);cursor:pointer;}
+.sb-actions{display:flex;flex-direction:column;gap:5px;padding:10px 12px;}
+.btn-sm{padding:6px 10px;border-radius:6px;border:none;cursor:pointer;font-size:11px;font-weight:600;width:100%;text-align:center;}
+.b-green{background:var(--verde);color:#000;}
+.b-green:hover{background:var(--verdeDk);}
+.b-ghost{background:transparent;border:1px solid var(--borda);color:var(--txt2);}
+.b-ghost:hover{border-color:var(--txt2);color:var(--txt);}
+.b-red{background:transparent;border:1px solid var(--rr);color:var(--rr);}
+.b-red:hover{background:var(--rr);color:#fff;}
+.b-tg{background:var(--tg);color:#fff;}
+.b-tg:hover{background:#1a96d4;}
+
+.main-ct{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.sel-row{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--borda);background:var(--bg);flex-shrink:0;}
+.sel-row label{font-size:11px;color:var(--txt2);cursor:pointer;}
+.sel-row span{margin-left:auto;font-size:11px;color:var(--txt3);}
+
+/* DROP ZONE */
+.dz{margin:28px;border:2px dashed var(--borda);border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;}
+.dz:hover,.dz.drag{border-color:var(--verde);background:rgba(0,201,122,.03);}
+.dz-icon{font-size:32px;margin-bottom:10px;}
+.dz h3{font-size:14px;font-weight:600;margin-bottom:5px;}
+.dz p{font-size:11px;color:var(--txt2);line-height:1.6;}
+.dz-hint{margin-top:14px;background:var(--bg3);border-radius:8px;padding:9px 12px;font-size:11px;color:var(--txt2);text-align:left;}
+.dz-hint code{color:var(--verde);font-family:monospace;}
+
+/* GRID CONTATOS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:9px;padding:12px 14px;}
+.crd{background:var(--bg2);border:1px solid var(--borda);border-radius:9px;padding:11px;cursor:pointer;position:relative;}
+.crd:hover{border-color:var(--verde);}
+.crd.sel{border-color:var(--verde);background:rgba(0,201,122,.06);}
+.crd-chk{position:absolute;top:9px;right:9px;width:17px;height:17px;border:1.5px solid var(--borda);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;}
+.crd.sel .crd-chk{background:var(--verde);border-color:var(--verde);color:#000;}
+.crd-nome{font-size:12px;font-weight:600;padding-right:22px;line-height:1.4;margin-bottom:3px;}
+.crd-tel{font-size:11px;color:var(--txt2);font-family:monospace;margin-bottom:7px;}
+.crd-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.tag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;}
+.tag-sider{background:var(--tag-sider);color:#93c5fd;}
+.tag-bau{background:var(--tag-bau);color:#fcd34d;}
+.tag-graneleiro{background:var(--tag-gran);color:#c4b5fd;}
+.tag-gb{background:var(--tag-gb);color:#67e8f9;}
+.tag-ls{background:var(--tag-ls);color:#fdba74;}
+.tag-bitrem{background:var(--tag-bit);color:#f9a8d4;}
+.tag-truck{background:var(--tag-trk);color:#6ee7b7;}
+.tag-toco{background:var(--tag-toco);color:#a5b4fc;}
+.tag-vol{background:transparent;border:1px solid var(--borda);color:var(--txt3);}
+.tag-bloq{background:rgba(239,68,68,.15);color:#fca5a5;}
+.empty{padding:40px;text-align:center;color:var(--txt3);}
+
+/* ══════════════════════════════════════════
+   ABA 2 — DISPARO
+══════════════════════════════════════════ */
+.disp-left{flex:1;overflow-y:auto;padding:14px 18px;}
+.disp-right{width:390px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--borda);display:flex;flex-direction:column;overflow:hidden;}
+.rt-tabs{display:flex;border-bottom:1px solid var(--borda);}
+.rtab{flex:1;padding:9px;text-align:center;font-size:11px;font-weight:600;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;}
+.rtab.active{color:var(--rr);border-bottom-color:var(--rr);}
+.rt-body{flex:1;overflow-y:auto;}
+.rt-foot{padding:11px 13px;border-top:1px solid var(--borda);display:flex;flex-direction:column;gap:6px;}
+
+/* form */
+.fc{background:var(--bg2);border:1px solid var(--borda);border-radius:9px;padding:13px;margin-bottom:11px;}
+.fc-ttl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);margin-bottom:11px;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.fld{margin-bottom:9px;}
+.fld:last-child{margin-bottom:0;}
+.fld label{display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--txt3);margin-bottom:4px;}
+.fld input,.fld select,.fld textarea{width:100%;background:var(--bg3);border:1px solid var(--borda);border-radius:6px;padding:7px 9px;color:var(--txt);font-size:12px;outline:none;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--rr);}
+.fld textarea{resize:vertical;min-height:52px;font-family:inherit;}
+.fld select option{background:var(--bg3);}
+.vt-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.vt-pill{padding:4px 10px;border-radius:14px;border:1px solid var(--borda);background:transparent;color:var(--txt2);cursor:pointer;font-size:11px;font-weight:600;}
+.vt-pill:hover{border-color:var(--txt2);color:var(--txt);}
+.vt-pill.sel{border-color:var(--rr);background:rgba(236,50,55,.12);color:var(--rr);}
+.bc{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--bg3);border:1px solid var(--borda);border-radius:6px;margin-bottom:5px;}
+.bc input[type=text]{flex:1;background:transparent;border:none;color:var(--txt);font-size:12px;outline:none;}
+.bc .bt{font-size:10px;color:var(--txt3);white-space:nowrap;}
+.bc .rm{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:14px;padding:0 2px;}
+.bc .rm:hover{color:var(--rr);}
+.ap-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+.ap{padding:4px 9px;border-radius:5px;border:1px dashed var(--borda);background:transparent;color:var(--txt3);cursor:pointer;font-size:11px;}
+.ap:hover{border-color:var(--rr);color:var(--rr);}
+.btn-full{width:100%;padding:11px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-full:disabled{background:var(--bg4);color:var(--txt3);cursor:not-allowed;}
+.btn-rr-full{background:var(--rr);color:#fff;}
+.btn-rr-full:hover:not(:disabled){background:var(--rrDk);}
+.btn-gh{background:transparent;border:1px solid var(--borda);color:var(--txt2);font-size:11px;}
+.btn-gh:hover{border-color:var(--txt2);color:var(--txt);}
+
+/* preview tg */
+.pvd{padding:13px;}
+.tg-wrap{background:#0d1117;border-radius:9px;padding:11px;border:1px solid #1a2535;}
+.tg-bn{font-size:11px;font-weight:700;color:var(--tg);margin-bottom:5px;}
+.tg-bbl{background:#1e3a4a;border-radius:9px 9px 9px 3px;padding:10px 12px;font-size:12px;line-height:1.65;color:#dde7f0;white-space:pre-wrap;word-break:break-word;}
+.tg-btns{display:flex;flex-direction:column;gap:3px;margin-top:3px;}
+.tg-bp{background:#162533;border:1px solid rgba(40,168,234,.2);border-radius:6px;padding:6px 10px;text-align:center;font-size:11px;color:var(--tg);}
+.raw-box{margin-top:9px;background:var(--bg3);border-radius:6px;padding:9px;font-size:10px;color:var(--txt3);font-family:monospace;white-space:pre-wrap;word-break:break-word;}
+
+/* banner */
+.bw{padding:13px;}
+#bcanvas{width:100%;border-radius:7px;border:1px solid var(--borda);}
+
+/* status */
+.st{padding:8px 12px;border-radius:6px;font-size:12px;display:none;margin-bottom:7px;}
+.st-ok{background:rgba(0,201,122,.1);border:1px solid rgba(0,201,122,.3);color:#86efac;}
+.st-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+.st-load{background:rgba(40,168,234,.1);border:1px solid rgba(40,168,234,.25);color:var(--tg);}
+.hi{background:var(--bg3);border:1px solid var(--borda);border-radius:6px;padding:7px 9px;margin-bottom:4px;}
+.hi-t{font-size:10px;color:var(--txt3);}
+.hi-r{font-size:11px;font-weight:600;color:var(--txt);}
+.hi-ok{font-size:10px;color:var(--verde);}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.mo.open{display:flex;}
+.mo-box{background:var(--bg2);border:1px solid var(--borda);border-radius:12px;width:100%;max-width:460px;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;}
+.mo-hd{padding:14px 16px;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:9px;}
+.mo-ttl{font-size:13px;font-weight:700;flex:1;}
+.mo-cls{background:none;border:none;color:var(--txt2);font-size:17px;cursor:pointer;}
+.mo-bd{padding:14px 16px;overflow-y:auto;flex:1;}
+.mo-ft{padding:12px 16px;border-top:1px solid var(--borda);display:flex;gap:7px;justify-content:flex-end;}
+.ci{display:flex;align-items:center;gap:9px;padding:7px 9px;background:var(--bg3);border-radius:7px;margin-bottom:5px;}
+.ci-nome{flex:1;font-size:11px;font-weight:600;}
+.ci-tel{font-size:10px;color:var(--txt2);font-family:monospace;}
+.ci-acts{display:flex;gap:5px;}
+.bic{width:26px;height:26px;border-radius:5px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.bic-wa{background:rgba(37,211,102,.15);color:#25d366;}
+.bic-wa:hover{background:rgba(37,211,102,.3);}
+.bic-tg{background:rgba(40,168,234,.15);color:#28a8ea;}
+.bic-tg:hover{background:rgba(40,168,234,.3);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg3);border:1px solid var(--verde);border-radius:7px;padding:9px 14px;font-size:12px;z-index:999;animation:sli .2s ease;}
+@keyframes sli{from{transform:translateX(16px);opacity:0}to{transform:none;opacity:1}}
+
+/* ── ABA 3 INSTRUCOES ── */
+.inst{flex:1;overflow-y:auto;padding:24px 28px;max-width:760px;}
+.inst h2{font-size:16px;font-weight:700;color:var(--txt);margin-bottom:6px;}
+.inst h3{font-size:13px;font-weight:700;color:var(--txt2);margin:18px 0 7px;}
+.inst p{font-size:12px;color:var(--txt2);line-height:1.7;margin-bottom:8px;}
+.inst code{background:var(--bg3);border:1px solid var(--borda);border-radius:4px;padding:1px 6px;font-family:monospace;font-size:11px;color:var(--verde);}
+.inst pre{background:var(--bg3);border:1px solid var(--borda);border-radius:8px;padding:12px 14px;font-family:monospace;font-size:11px;color:var(--verde);overflow-x:auto;margin:8px 0;}
+.inst .warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:11px 14px;font-size:12px;color:#fcd34d;margin:12px 0;}
+.inst .ok{background:rgba(0,201,122,.08);border:1px solid rgba(0,201,122,.3);border-radius:8px;padding:11px 14px;font-size:12px;color:#86efac;margin:12px 0;}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;background:var(--rr);color:#fff;border:none;border-radius:7px;padding:9px 16px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;}
+.dl-btn:hover{background:var(--rrDk);}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">Motoristas</div>
+    <div class="hdr-sub">Gestão · Disparo · Telegram</div>
+  </div>
+  <div class="hdr-tabs">
+    <button class="htab active" onclick="setTab('ct',this)">👥 Contatos</button>
+    <button class="htab" onclick="setTab('dp',this)">📤 Disparo</button>
+    <button class="htab" onclick="setTab('in',this)">⚙️ Configurar</button>
+  </div>
+  <div class="emp-toggle" id="emp-toggle" style="display:none">
+    <button class="emp-btn active" onclick="setEmp('rodorrica',this)">Rodorrica</button>
+    <button class="emp-btn" onclick="setEmp('yfgroup',this)">YFGroup</button>
+  </div>
+  <div class="hdr-stats">
+    <div class="hstat"><div class="hstat-v" id="s-total">0</div><div class="hstat-l">Motoristas</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-sel">0</div><div class="hstat-l">Selecionados</div></div>
+    <div class="hstat"><div class="hstat-v" id="s-vis">0</div><div class="hstat-l">Visíveis</div></div>
+  </div>
+</div>
+
+<!-- ══════════ ABA CONTATOS ══════════ -->
+<div class="tab-content active" id="tab-ct">
+  <div class="sb">
+    <div class="sb-sec">
+      <div class="sb-ttl">Carroceria</div>
+      <button class="tipo-btn active" data-tipo="todos" onclick="setTipo('todos')"><span class="dot" style="background:#4a5568"></span>Todos<span class="cnt" id="cnt-todos">0</span></button>
+      <button class="tipo-btn" data-tipo="sider" onclick="setTipo('sider')"><span class="dot" style="background:#3b82f6"></span>Sider<span class="cnt" id="cnt-sider">0</span></button>
+      <button class="tipo-btn" data-tipo="bau" onclick="setTipo('bau')"><span class="dot" style="background:#f59e0b"></span>Baú<span class="cnt" id="cnt-bau">0</span></button>
+      <button class="tipo-btn" data-tipo="graneleiro" onclick="setTipo('graneleiro')"><span class="dot" style="background:#8b5cf6"></span>Graneleiro<span class="cnt" id="cnt-graneleiro">0</span></button>
+      <button class="tipo-btn" data-tipo="gb" onclick="setTipo('gb')"><span class="dot" style="background:#06b6d4"></span>Grade Baixa<span class="cnt" id="cnt-gb">0</span></button>
+      <button class="tipo-btn" data-tipo="ls" onclick="setTipo('ls')"><span class="dot" style="background:#f97316"></span>LS / Carreta<span class="cnt" id="cnt-ls">0</span></button>
+      <button class="tipo-btn" data-tipo="bitrem" onclick="setTipo('bitrem')"><span class="dot" style="background:#ec4899"></span>Bitrem<span class="cnt" id="cnt-bitrem">0</span></button>
+      <button class="tipo-btn" data-tipo="truck" onclick="setTipo('truck')"><span class="dot" style="background:#10b981"></span>Truck<span class="cnt" id="cnt-truck">0</span></button>
+      <button class="tipo-btn" data-tipo="toco" onclick="setTipo('toco')"><span class="dot" style="background:#6366f1"></span>Toco / Van<span class="cnt" id="cnt-toco">0</span></button>
+      <button class="tipo-btn" data-tipo="outros" onclick="setTipo('outros')"><span class="dot" style="background:#3d5068"></span>Sem categoria<span class="cnt" id="cnt-outros">0</span></button>
+    </div>
+    <hr class="sb-sep">
+    <div class="sb-sec">
+      <div class="sb-ttl">Busca</div>
+      <input class="fi" id="busca" placeholder="Nome ou telefone..." oninput="render()">
+    </div>
+    <hr class="sb-sep">
+    <div class="sb-sec">
+      <div class="sb-ttl">Exibir</div>
+      <div class="chk-row"><input type="checkbox" id="oc-bloq" checked onchange="render()"><label for="oc-bloq">Ocultar bloqueados</label></div>
+      <div class="chk-row"><input type="checkbox" id="ap-tel" checked onchange="render()"><label for="ap-tel">Apenas com telefone</label></div>
+      <div class="chk-row"><input type="checkbox" id="ap-mot" checked onchange="render()"><label for="ap-mot">Apenas motoristas</label></div>
+    </div>
+    <hr class="sb-sep">
+    <div class="sb-actions">
+      <button class="btn-sm b-green" onclick="abrirDisparo()">📤 Disparar selecionados</button>
+      <button class="btn-sm b-ghost" onclick="selTodos()">☑ Selecionar visíveis</button>
+      <button class="btn-sm b-ghost" onclick="limSel()">☐ Limpar seleção</button>
+      <button class="btn-sm b-ghost" onclick="exportarSel()">💾 Exportar CSV</button>
+      <hr class="sb-sep" style="margin:2px 0">
+      <label class="btn-sm b-ghost" style="cursor:pointer;display:block;text-align:center;">
+        📁 Importar CSV<input type="file" accept=".csv" style="display:none" onchange="importCSV(this)">
+      </label>
+      <button class="btn-sm b-red" onclick="limparTudo()">🗑 Limpar dados</button>
+    </div>
+    <div style="height:12px"></div>
+  </div>
+
+  <div class="main-ct">
+    <div class="sel-row">
+      <input type="checkbox" id="chk-all" onchange="toggleTodos(this.checked)">
+      <label for="chk-all" style="font-size:11px;color:var(--txt2);cursor:pointer">Selecionar todos visíveis</label>
+      <span id="sel-info">0 selecionados</span>
+    </div>
+    <div id="ct-main" style="flex:1;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- ══════════ ABA DISPARO ══════════ -->
+<div class="tab-content" id="tab-dp">
+  <div class="disp-left">
+
+    <div class="fc">
+      <div class="fc-ttl">📍 Rota</div>
+      <div class="r2">
+        <div class="fld"><label>Origem</label><input id="origem" placeholder="Ex: Imperatriz - MA" oninput="atualizarP()"></div>
+        <div class="fld"><label>Destino</label><input id="destino" placeholder="Ex: São Luís - MA" oninput="atualizarP()"></div>
+      </div>
+      <div class="r3">
+        <div class="fld"><label>Data coleta</label><input type="date" id="data" oninput="atualizarP()"></div>
+        <div class="fld"><label>Distância</label><input id="distancia" placeholder="630 km" oninput="atualizarP()"></div>
+        <div class="fld"><label>Prazo</label><input id="prazo" placeholder="2 dias" oninput="atualizarP()"></div>
+      </div>
+    </div>
+
+    <div class="fc">
+      <div class="fc-ttl">📦 Carga</div>
+      <div class="r2">
+        <div class="fld"><label>Tipo de carga</label><input id="tipoCarga" placeholder="Ex: Celulose (Fardos)" oninput="atualizarP()"></div>
+        <div class="fld"><label>Local carregamento</label><input id="localCarreg" placeholder="Ex: Suzano" oninput="atualizarP()"></div>
+      </div>
+      <div class="r2">
+        <div class="fld"><label>Peso / Volume</label><input id="peso" placeholder="Ex: Cap. do veículo" oninput="atualizarP()"></div>
+        <div class="fld"><label>Pallets</label><input id="pallets" placeholder="28 plt" oninput="atualizarP()"></div>
+      </div>
+      <div class="fld"><label>Observações</label><textarea id="obs" placeholder="Ex: Necessário retirar tampas..." oninput="atualizarP()"></textarea></div>
+    </div>
+
+    <div class="fc">
+      <div class="fc-ttl">🚛 Tipo de Veículo</div>
+      <div class="vt-grid">
+        <button class="vt-pill" data-v="Sider" onclick="toggleVT(this)">Sider</button>
+        <button class="vt-pill" data-v="Baú" onclick="toggleVT(this)">Baú</button>
+        <button class="vt-pill" data-v="Graneleiro" onclick="toggleVT(this)">Graneleiro</button>
+        <button class="vt-pill" data-v="Grade Baixa" onclick="toggleVT(this)">Grade Baixa</button>
+        <button class="vt-pill" data-v="LS" onclick="toggleVT(this)">LS</button>
+        <button class="vt-pill" data-v="Bitrem" onclick="toggleVT(this)">Bitrem</button>
+        <button class="vt-pill" data-v="Rodotrem" onclick="toggleVT(this)">Rodotrem</button>
+        <button class="vt-pill" data-v="Truck" onclick="toggleVT(this)">Truck</button>
+        <button class="vt-pill" data-v="Toco" onclick="toggleVT(this)">Toco</button>
+        <button class="vt-pill" data-v="Carreta 4 eixos" onclick="toggleVT(this)">Carreta 4 eixos</button>
+      </div>
+    </div>
+
+    <div class="fc">
+      <div class="fc-ttl">💰 Frete</div>
+      <div class="r2">
+        <div class="fld"><label>Valor</label><input id="valor" placeholder="R$ 4.500" oninput="atualizarP()"></div>
+        <div class="fld"><label>Pagamento</label>
+          <select id="pagamento" onchange="atualizarP()">
+            <option value="">Selecione...</option>
+            <option>PIX na descarga</option>
+            <option>PIX antecipado</option>
+            <option>80% + 20% em conta</option>
+            <option>30 dias</option>
+            <option>A combinar</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc">
+      <div class="fc-ttl">🔘 Botões inline</div>
+      <div id="btns-list"></div>
+      <div class="ap-row">
+        <button class="ap" onclick="addBtn('interesse')">+ Tenho interesse</button>
+        <button class="ap" onclick="addBtn('ligar')">+ Ligar</button>
+        <button class="ap" onclick="addBtn('whatsapp')">+ WhatsApp</button>
+        <button class="ap" onclick="addBtn('custom')">+ Personalizado</button>
+      </div>
+    </div>
+
+    <div class="fc">
+      <div class="fc-ttl">📡 Destino</div>
+      <div class="fld">
+        <label>Grupo / Canal</label>
+        <select id="dest-envio" onchange="toggleCC()">
+          <option value="-5076032508">Rodorrica Cargas</option>
+          <option value="custom">+ Outro...</option>
+        </select>
+      </div>
+      <div class="fld" id="cc-wrap" style="display:none">
+        <label>Chat ID</label><input id="chatid-c" placeholder="-100xxxxxxxxxx">
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DIREITA DISPARO -->
+  <div class="disp-right">
+    <div class="rt-tabs">
+      <div class="rtab active" onclick="setRTab('pv',this)">✈️ Preview</div>
+      <div class="rtab" onclick="setRTab('bn',this)">🖼 Banner</div>
+    </div>
+    <div class="rt-body">
+      <div id="rt-pv" class="pvd">
+        <div class="tg-wrap">
+          <div class="tg-bn" id="pv-emp">RodorricaBot</div>
+          <div class="tg-bbl" id="pv-txt" style="color:var(--txt3);font-style:italic">Preencha Origem e Destino...</div>
+          <div class="tg-btns" id="pv-btns"></div>
+        </div>
+        <div class="raw-box" id="pv-raw">—</div>
+      </div>
+      <div id="rt-bn" class="bw" style="display:none">
+        <canvas id="bcanvas" width="800" height="1100"></canvas>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn-gh btn-full" style="flex:1" onclick="gerarBanner()">🔄 Atualizar</button>
+          <button class="btn-rr-full btn-full" style="flex:1;font-size:11px" onclick="baixarBanner()">⬇ Baixar PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="rt-foot">
+      <div id="st-box" class="st"></div>
+      <button class="btn-full btn-rr-full" id="btn-env" onclick="enviar()" disabled>✈️ Enviar para Telegram</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn-gh btn-full" style="flex:1" onclick="limForm()">🗑 Limpar</button>
+        <button class="btn-gh btn-full" style="flex:1" onclick="copiarMsg()">📋 Copiar</button>
+      </div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt3);margin-top:4px">Enviados recentes</div>
+      <div id="historico" style="max-height:140px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ABA CONFIGURAR ══════════ -->
+<div class="tab-content" id="tab-in">
+  <div class="inst">
+    <h2>⚙️ Adicionar Motoristas ao Grupo Telegram</h2>
+    <p>Para popular o grupo <strong>Rodorrica Cargas</strong> em lote, use o script Python abaixo. Ele lê o CSV exportado do Google Contacts, filtra automaticamente os motoristas e os adiciona ao grupo com delay seguro entre cada adição.</p>
+
+    <div class="ok">✅ Credenciais já configuradas: api_id <code>33433628</code> · grupo <code>-5076032508</code> · bot <code>@yfgroupcargas_bot</code></div>
+
+    <div class="warn">⚠️ Rode no máximo <strong>50 por sessão</strong> e espere <strong>24h</strong> entre sessões para não triggar flood limit do Telegram.</div>
+
+    <h3>1. Pré-requisito</h3>
+    <pre>pip install telethon</pre>
+
+    <h3>2. Preparar arquivos na mesma pasta</h3>
+    <pre>adicionar_motoristas.py
+contacts280626.csv   ← exportado do Google Contacts</pre>
+
+    <h3>3. Rodar (PowerShell)</h3>
+    <pre>python adicionar_motoristas.py</pre>
+    <p>Na primeira execução o Telegram envia um SMS com código — você digita uma vez. A sessão fica salva em <code>rodorrica_session.session</code>.</p>
+
+    <h3>4. Filtrar por tipo (opcional)</h3>
+    <p>No script, linha <code>FILTRO_TIPOS</code>:</p>
+    <pre>FILTRO_TIPOS = ['sider']           # só sider
+FILTRO_TIPOS = ['bau', 'bitrem']   # baú + bitrem
+FILTRO_TIPOS = []                  # todos motoristas</pre>
+
+    <h3>5. Download do script</h3>
+    <button class="dl-btn" onclick="baixarScript()">⬇ Baixar adicionar_motoristas.py</button>
+
+    <h3 style="margin-top:24px">Fluxo completo</h3>
+    <pre>1. Importar CSV → aba Contatos
+2. Rodar script → motoristas entram no grupo
+3. Aba Disparo → preenche carga → envia para grupo
+4. Todos os motoristas recebem a notificação</pre>
+  </div>
+</div>
+
+<!-- ══════════ MODAL DISPARO INDIVIDUAL ══════════ -->
+<div class="mo" id="modal-disp">
+  <div class="mo-box">
+    <div class="mo-hd">
+      <span>📤</span>
+      <div class="mo-ttl">Disparar contatos selecionados</div>
+      <button class="mo-cls" onclick="fecharMo()">✕</button>
+    </div>
+    <div class="mo-bd">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn-sm b-ghost" onclick="copiarListaMo('wa')">📋 Lista WhatsApp</button>
+        <button class="btn-sm b-ghost" onclick="copiarListaMo('tg')">📋 Lista Telegram</button>
+        <button class="btn-sm b-ghost" onclick="copiarTels()">📞 Só telefones</button>
+      </div>
+      <div id="mo-list"></div>
+    </div>
+    <div class="mo-ft">
+      <button class="btn-sm b-ghost" onclick="fecharMo()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════════════════
+const TOKEN = '8556759984:AAEQuIMx3tcYGTWpCFE3Q7RsvtxhJW3uKLY';
+const EMPRESAS = {
+  rodorrica:{ nome:'Rodorrica Cargas', bot:'RodorricaBot', cor:'#EC3237',
+    tag:'🚛 *FRETE DISPONÍVEL — RODORRICA*', rodape:'_Rodorrica · Transporte Dedicado Nacional_' },
+  yfgroup:  { nome:'YFGroup Logística', bot:'YFGroupBot',  cor:'#00c97a',
+    tag:'🚛 *CARGA DISPONÍVEL — YFGROUP*', rodape:'_YFGroup Logística · Imperatriz - MA_' },
+};
+let empresa = 'rodorrica';
+let CONTATOS = [];
+let SELECIONADOS = new Set();
+let TIPO_ATIVO = 'todos';
+let TIPOS_VT = new Set();
+let BOTOES = [];
+let HISTORICO = JSON.parse(localStorage.getItem('m_hist')||'[]');
+
+// ══════════════════════════════════════════════════════════
+// TABS PRINCIPAIS
+// ══════════════════════════════════════════════════════════
+function setTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.htab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('emp-toggle').style.display = id==='dp' ? 'flex' : 'none';
+  if(id==='dp') atualizarP();
+}
+
+// ══════════════════════════════════════════════════════════
+// EMPRESA TOGGLE
+// ══════════════════════════════════════════════════════════
+function setEmp(key, el) {
+  empresa = key;
+  document.querySelectorAll('.emp-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pv-emp').textContent = EMPRESAS[key].bot;
+  atualizarP();
+}
+
+// ══════════════════════════════════════════════════════════
+// DETECÇÃO MOTORISTA
+// ══════════════════════════════════════════════════════════
+const TIPOS_RE = [
+  ['sider',      /sider/i],
+  ['bau',        /\bba[uú]\b/i],
+  ['graneleiro', /granel|\bgra\b/i],
+  ['gb',         /\bgb\b|grade\s*baixa/i],
+  ['bitrem',     /bitrem|rodotrem/i],
+  ['truck',      /\btruck\b/i],
+  ['toco',       /\btoco\b|\bvan\b/i],
+  ['ls',         /\bls\b/i],
+];
+const PLACA_RE = /\b[A-Z]{2,4}[\dA-Z][A-Z0-9][\dA-Z]{2,3}\b/;
+const BLOQ_RE  = /bloqueado|vermelho/i;
+
+function detectTipos(nome){ return TIPOS_RE.filter(([,re])=>re.test(nome)).map(([k])=>k); }
+function ehMot(c){ return c.tipos.length>0 || PLACA_RE.test(c.nomeCompleto); }
+
+// ══════════════════════════════════════════════════════════
+// PARSE CSV
+// ══════════════════════════════════════════════════════════
+function parseCSV(txt) {
+  const lines = txt.split('\n');
+  if(lines.length<2) return [];
+  const hdr = parseRow(lines[0]);
+  const idx = {};
+  hdr.forEach((h,i)=>{ idx[h.trim()]=i; });
+  const getFone = row => {
+    for(let k=1;k<=5;k++){
+      const v=(row[idx[`Phone ${k} - Value`]]||'').trim();
+      if(v) return normTel(v);
+    }
+    return '';
+  };
+  return lines.slice(1).map((line,i) => {
+    const row = parseRow(line);
+    if(row.length<3) return null;
+    const fn=(row[idx['First Name']]||'').trim();
+    const ln=(row[idx['Last Name']]||'').trim();
+    const nome=(fn+(ln?' '+ln:'')).trim();
+    if(!nome) return null;
+    const tipos = detectTipos(nome);
+    return { id:i+1, nomeCompleto:nome, nomeExib:limNome(nome),
+             tel:getFone(row), tipos, bloqueado:BLOQ_RE.test(nome) };
+  }).filter(Boolean);
+}
+
+function parseRow(line) {
+  const cells=[]; let cur='',inQ=false;
+  for(const c of line){ if(c==='"'){inQ=!inQ;}else if(c===','&&!inQ){cells.push(cur);cur='';}else cur+=c; }
+  cells.push(cur); return cells;
+}
+
+function limNome(n){
+  return n.replace(/\b[A-Z]{2,4}[\dA-Z][A-Z0-9][\dA-Z]{2,3}\b/g,'')
+          .replace(/\b\d+\s*m[³3]?\b/gi,'').replace(/\s{2,}/g,' ').trim();
+}
+function normTel(t){
+  const d=t.replace(/\D/g,'');
+  if(d.startsWith('55')&&d.length>=12) return d;
+  if(d.length===11||d.length===10) return '55'+d;
+  return d;
+}
+function fmtTel(t){
+  if(t.startsWith('55')&&t.length>=12){
+    const dd=t.substring(2,4),num=t.substring(4);
+    if(num.length===9) return `+55 (${dd}) ${num.substring(0,5)}-${num.substring(5)}`;
+    if(num.length===8) return `+55 (${dd}) ${num.substring(0,4)}-${num.substring(4)}`;
+  }
+  return t;
+}
+
+// ══════════════════════════════════════════════════════════
+// IMPORT
+// ══════════════════════════════════════════════════════════
+function importCSV(input) {
+  const file=input.files[0]; if(!file) return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    CONTATOS=parseCSV(e.target.result);
+    SELECIONADOS.clear();
+    try{ localStorage.setItem('m_ct',JSON.stringify(CONTATOS)); }catch(e){}
+    atualizarCnts(); render();
+    toast(`✅ ${CONTATOS.length} contatos importados`);
+  };
+  rd.readAsText(file,'UTF-8'); input.value='';
+}
+
+// ══════════════════════════════════════════════════════════
+// FILTROS
+// ══════════════════════════════════════════════════════════
+function getVis() {
+  const busca=document.getElementById('busca').value.toLowerCase();
+  const ocBloq=document.getElementById('oc-bloq').checked;
+  const apTel=document.getElementById('ap-tel').checked;
+  const apMot=document.getElementById('ap-mot').checked;
+  return CONTATOS.filter(c=>{
+    if(ocBloq&&c.bloqueado) return false;
+    if(apTel&&!c.tel) return false;
+    if(apMot&&!ehMot(c)) return false;
+    if(TIPO_ATIVO!=='todos'){
+      if(TIPO_ATIVO==='outros'){ if(c.tipos.length>0||!ehMot(c)) return false; }
+      else if(!c.tipos.includes(TIPO_ATIVO)) return false;
+    }
+    if(busca&&!c.nomeCompleto.toLowerCase().includes(busca)&&!c.tel.includes(busca)) return false;
+    return true;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER CONTATOS
+// ══════════════════════════════════════════════════════════
+function render() {
+  const main=document.getElementById('ct-main');
+  if(!CONTATOS.length){
+    main.innerHTML=`<div class="dz" onclick="document.querySelector('#tab-ct input[type=file]').click()"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="handleDrop(event)">
+      <div class="dz-icon">📋</div><h3>Importe sua agenda do Google Contacts</h3>
+      <p>Arraste o CSV aqui ou clique em "Importar CSV" na barra lateral</p>
+      <div class="dz-hint"><strong>Como exportar:</strong><br>
+      1. Acesse <code>contacts.google.com</code><br>
+      2. Menu → <code>Exportar</code> → formato <code>Google CSV</code></div></div>`;
+    updStats(0); return;
+  }
+  const vis=getVis();
+  updStats(vis.length);
+  const allSel=vis.length>0&&vis.every(c=>SELECIONADOS.has(c.id));
+  document.getElementById('chk-all').checked=allSel;
+  document.getElementById('sel-info').textContent=`${SELECIONADOS.size} selecionados`;
+  if(!vis.length){ main.innerHTML='<div class="empty"><div style="font-size:28px;margin-bottom:8px">🔍</div><p>Nenhum contato com esses filtros</p></div>'; return; }
+
+  const tagMap={sider:'tag-sider',bau:'tag-bau',graneleiro:'tag-graneleiro',gb:'tag-gb',ls:'tag-ls',bitrem:'tag-bitrem',truck:'tag-truck',toco:'tag-toco'};
+  const tagNm={sider:'Sider',bau:'Baú',graneleiro:'Graneleiro',gb:'Grade Baixa',ls:'LS',bitrem:'Bitrem',truck:'Truck',toco:'Toco'};
+  const vol=n=>{ const m=n.match(/(\d+)\s*m[³3]/i); return m?m[1]+'m³':''; };
+
+  main.innerHTML='<div class="grid">'+vis.map(c=>{
+    const sel=SELECIONADOS.has(c.id);
+    const tags=c.tipos.map(t=>`<span class="tag ${tagMap[t]||''}">${tagNm[t]||t}</span>`).join('');
+    const v2=vol(c.nomeCompleto);
+    const telStr=c.tel?fmtTel(c.tel):'<span style="color:var(--rr);font-size:10px">sem tel</span>';
+    return `<div class="crd${sel?' sel':''}" onclick="toggleCrd(${c.id})">
+      <div class="crd-chk">${sel?'✓':''}</div>
+      <div class="crd-nome">${esc(c.nomeExib||c.nomeCompleto)}</div>
+      <div class="crd-tel">${telStr}</div>
+      <div class="crd-tags">${tags}${v2?`<span class="tag tag-vol">${v2}</span>`:''}${c.bloqueado?'<span class="tag tag-bloq">⛔</span>':''}</div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function handleDrop(e){
+  e.preventDefault(); e.currentTarget.classList.remove('drag');
+  const f=e.dataTransfer.files[0]; if(!f||!f.name.endsWith('.csv')){ toast('⚠️ Envie um .csv'); return; }
+  const rd=new FileReader(); rd.onload=ev=>{ CONTATOS=parseCSV(ev.target.result); SELECIONADOS.clear(); try{localStorage.setItem('m_ct',JSON.stringify(CONTATOS));}catch(e){} atualizarCnts(); render(); toast(`✅ ${CONTATOS.length} importados`); }; rd.readAsText(f,'UTF-8');
+}
+
+// ══════════════════════════════════════════════════════════
+// SELEÇÃO
+// ══════════════════════════════════════════════════════════
+function toggleCrd(id){ SELECIONADOS.has(id)?SELECIONADOS.delete(id):SELECIONADOS.add(id); render(); }
+function toggleTodos(c){ const v=getVis(); v.forEach(x=>c?SELECIONADOS.add(x.id):SELECIONADOS.delete(x.id)); render(); }
+function selTodos(){ getVis().forEach(c=>SELECIONADOS.add(c.id)); render(); }
+function limSel(){ SELECIONADOS.clear(); render(); }
+function setTipo(t){ TIPO_ATIVO=t; document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.toggle('active',b.dataset.tipo===t)); render(); }
+
+function updStats(vis){
+  document.getElementById('s-sel').textContent=SELECIONADOS.size;
+  document.getElementById('s-vis').textContent=vis;
+}
+function atualizarCnts(){
+  const total=CONTATOS.filter(c=>!c.bloqueado&&ehMot(c)).length;
+  document.getElementById('s-total').textContent=total;
+  ['sider','bau','graneleiro','gb','ls','bitrem','truck','toco'].forEach(t=>{
+    const el=document.getElementById('cnt-'+t); if(el) el.textContent=CONTATOS.filter(c=>c.tipos.includes(t)).length;
+  });
+  document.getElementById('cnt-todos').textContent=total;
+  document.getElementById('cnt-outros').textContent=CONTATOS.filter(c=>c.tipos.length===0&&ehMot(c)).length;
+}
+
+// ══════════════════════════════════════════════════════════
+// MODAL DISPARO INDIVIDUAL
+// ══════════════════════════════════════════════════════════
+function abrirDisparo(){
+  const sels=CONTATOS.filter(c=>SELECIONADOS.has(c.id));
+  if(!sels.length){ toast('⚠️ Selecione contatos primeiro'); return; }
+  document.getElementById('mo-list').innerHTML=sels.map(c=>`
+    <div class="ci">
+      <div style="flex:1"><div class="ci-nome">${esc(c.nomeExib||c.nomeCompleto)}</div><div class="ci-tel">${c.tel?fmtTel(c.tel):'—'}</div></div>
+      ${c.tel?`<div class="ci-acts">
+        <button class="bic bic-wa" title="WhatsApp" onclick="window.open('https://wa.me/${c.tel}','_blank')">📱</button>
+        <button class="bic bic-tg" title="Telegram" onclick="window.open('https://t.me/+${c.tel}','_blank')">✈️</button>
+      </div>`:''}
+    </div>`).join('');
+  document.getElementById('modal-disp').classList.add('open');
+}
+function fecharMo(){ document.getElementById('modal-disp').classList.remove('open'); }
+function copiarListaMo(tipo){
+  const sels=CONTATOS.filter(c=>SELECIONADOS.has(c.id)&&c.tel);
+  const txt=sels.map(c=>tipo==='wa'?`📦 ${c.nomeExib||c.nomeCompleto}\n📱 wa.me/${c.tel}`:`📦 ${c.nomeExib||c.nomeCompleto} — ${fmtTel(c.tel)}`).join('\n\n');
+  cpTxt(txt); toast(`📋 ${sels.length} contatos copiados`);
+}
+function copiarTels(){ const sels=CONTATOS.filter(c=>SELECIONADOS.has(c.id)&&c.tel); cpTxt(sels.map(c=>fmtTel(c.tel)).join('\n')); toast(`📞 ${sels.length} telefones`); }
+
+function exportarSel(){
+  const sels=CONTATOS.filter(c=>SELECIONADOS.has(c.id)); if(!sels.length){ toast('⚠️ Selecione contatos'); return; }
+  const linhas=['Nome,Telefone,Tipos,Bloqueado',...sels.map(c=>`"${c.nomeExib}","${c.tel}","${c.tipos.join(';')}","${c.bloqueado}"`)];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([linhas.join('\n')],{type:'text/csv'}));
+  a.download=`motoristas-${new Date().toISOString().slice(0,10)}.csv`; a.click(); toast(`💾 ${sels.length} exportados`);
+}
+function limparTudo(){ if(!confirm('Limpar todos os contatos?')) return; CONTATOS=[]; SELECIONADOS.clear(); localStorage.removeItem('m_ct'); atualizarCnts(); render(); toast('🗑 Limpo'); }
+
+// ══════════════════════════════════════════════════════════
+// DISPARO — FORMULÁRIO
+// ══════════════════════════════════════════════════════════
+function toggleVT(el){ const v=el.dataset.v; TIPOS_VT.has(v)?TIPOS_VT.delete(v):TIPOS_VT.add(v); el.classList.toggle('sel'); atualizarP(); }
+
+const BT_TPL={
+  interesse:{texto:'✅ Tenho interesse',tipo:'callback',valor:'interesse'},
+  ligar:    {texto:'📞 Ligar agora',tipo:'url',valor:'tel:+5563981970424'},
+  whatsapp: {texto:'💬 WhatsApp',tipo:'url',valor:'https://wa.me/5563981970424'},
+  custom:   {texto:'Botão',tipo:'url',valor:'https://'},
+};
+function addBtn(t){ BOTOES.push({...BT_TPL[t],id:Date.now()}); renderBtns(); atualizarP(); }
+function removeBtn(id){ BOTOES=BOTOES.filter(b=>b.id!==id); renderBtns(); atualizarP(); }
+function renderBtns(){
+  const el=document.getElementById('btns-list');
+  if(!BOTOES.length){ el.innerHTML='<div style="font-size:11px;color:var(--txt3);padding:3px 0">Nenhum botão</div>'; return; }
+  el.innerHTML=BOTOES.map(b=>`<div class="bc">
+    <span>🔘</span>
+    <input type="text" value="${esc(b.texto)}" placeholder="Texto" onchange="BOTOES.find(x=>x.id==${b.id}).texto=this.value;atualizarP()">
+    <span class="bt">${b.tipo==='url'?'🔗':'⚡'}</span>
+    ${b.tipo==='url'?`<input type="text" value="${esc(b.valor)}" style="max-width:130px" onchange="BOTOES.find(x=>x.id==${b.id}).valor=this.value;atualizarP()">`:``}
+    <button class="rm" onclick="removeBtn(${b.id})">✕</button>
+  </div>`).join('');
+}
+
+function gv(id){ return (document.getElementById(id)?.value||'').trim(); }
+function montarMsg(){
+  const orig=gv('origem'),dest=gv('destino'); if(!orig||!dest) return null;
+  const E=EMPRESAS[empresa];
+  const dt=gv('data')?new Date(gv('data')+'T12:00').toLocaleDateString('pt-BR'):'';
+  const vts=[...TIPOS_VT];
+  let m=`${E.tag}\n━━━━━━━━━━━━━━━━━━━━\n📍 *${orig}* → *${dest}*\n`;
+  if(dt) m+=`📅 Coleta: ${dt}\n`;
+  if(gv('distancia')) m+=`🛣 Distância: ${gv('distancia')}\n`;
+  if(gv('prazo')) m+=`⏱ Prazo: ${gv('prazo')}\n`;
+  m+='\n';
+  if(gv('tipoCarga')) m+=`📦 Carga: ${gv('tipoCarga')}\n`;
+  if(gv('localCarreg')) m+=`🏭 Local: ${gv('localCarreg')}\n`;
+  if(gv('peso')) m+=`⚖️ Peso: ${gv('peso')}\n`;
+  if(gv('pallets')) m+=`📐 ${gv('pallets')}\n`;
+  if(vts.length) m+=`🚚 Veículo: ${vts.join(' · ')}\n`;
+  if(gv('obs')) m+=`📝 ${gv('obs')}\n`;
+  m+='\n';
+  if(gv('valor')) m+=`💰 Frete: *${gv('valor')}*\n`;
+  if(gv('pagamento')) m+=`💳 Pagamento: ${gv('pagamento')}\n`;
+  m+=`\n${E.rodape}`;
+  return m;
+}
+
+function atualizarP(){
+  const msg=montarMsg();
+  document.getElementById('btn-env').disabled=!msg;
+  if(!msg){ document.getElementById('pv-txt').innerHTML='<span style="color:var(--txt3);font-style:italic">Preencha Origem e Destino...</span>'; document.getElementById('pv-btns').innerHTML=''; document.getElementById('pv-raw').textContent='—'; return; }
+  document.getElementById('pv-txt').textContent=msg.replace(/\*/g,'').replace(/_/g,'');
+  document.getElementById('pv-raw').textContent=msg;
+  document.getElementById('pv-btns').innerHTML=BOTOES.map(b=>`<div class="tg-bp">${esc(b.texto)}</div>`).join('');
+}
+
+function setRTab(id,el){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  document.getElementById('rt-pv').style.display=id==='pv'?'block':'none';
+  document.getElementById('rt-bn').style.display=id==='bn'?'block':'none';
+  if(id==='bn') gerarBanner();
+}
+function toggleCC(){ document.getElementById('cc-wrap').style.display=document.getElementById('dest-envio').value==='custom'?'block':'none'; }
+
+async function enviar(){
+  const msg=montarMsg(); if(!msg) return;
+  const sel=document.getElementById('dest-envio').value;
+  const chatId=sel==='custom'?gv('chatid-c'):sel;
+  if(!chatId){ stBox('err','Chat ID não definido'); return; }
+  const payload={chat_id:chatId,text:msg,parse_mode:'Markdown'};
+  if(BOTOES.length) payload.reply_markup={inline_keyboard:BOTOES.map(b=>[b.tipo==='url'?{text:b.texto,url:b.valor}:{text:b.texto,callback_data:b.valor}])};
+  stBox('load','⏳ Enviando...');
+  document.getElementById('btn-env').disabled=true;
+  try{
+    const res=await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(data.ok){ stBox('ok','✅ Enviado!'); HISTORICO.unshift({ts:new Date().toISOString(),rota:`${gv('origem')} → ${gv('destino')}`}); if(HISTORICO.length>20) HISTORICO.pop(); localStorage.setItem('m_hist',JSON.stringify(HISTORICO)); renderHist(); }
+    else stBox('err',`❌ ${data.description}`);
+  }catch(e){ stBox('err',`❌ ${e.message}`); }
+  document.getElementById('btn-env').disabled=false;
+}
+
+function stBox(tp,msg){
+  const el=document.getElementById('st-box'); el.className=`st st-${tp}`; el.textContent=msg; el.style.display='block';
+  if(tp!=='load') setTimeout(()=>el.style.display='none',5000);
+}
+function renderHist(){
+  const el=document.getElementById('historico');
+  if(!HISTORICO.length){ el.innerHTML='<div style="font-size:11px;color:var(--txt3);text-align:center;padding:8px">Nenhum envio ainda</div>'; return; }
+  el.innerHTML=HISTORICO.slice(0,5).map(h=>`<div class="hi"><div class="hi-t">${new Date(h.ts).toLocaleString('pt-BR')}</div><div class="hi-r">${esc(h.rota)}</div><div class="hi-ok">✅ Enviado</div></div>`).join('');
+}
+function limForm(){
+  ['origem','destino','data','distancia','prazo','tipoCarga','localCarreg','peso','pallets','obs','valor','pagamento'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  TIPOS_VT.clear(); document.querySelectorAll('.vt-pill').forEach(p=>p.classList.remove('sel'));
+  BOTOES=[]; renderBtns(); document.getElementById('data').value=new Date().toISOString().split('T')[0]; atualizarP();
+}
+function copiarMsg(){ const msg=montarMsg(); if(!msg) return; cpTxt(msg).then(()=>stBox('ok','📋 Copiado')); }
+
+// ══════════════════════════════════════════════════════════
+// BANNER CANVAS
+// ══════════════════════════════════════════════════════════
+function gerarBanner(){
+  const E=EMPRESAS[empresa];
+  const cv=document.getElementById('bcanvas');
+  const ctx=cv.getContext('2d');
+  const W=800,H=1100;
+  const cor=E.cor;
+  const gd=ctx.createLinearGradient(0,0,0,H);
+  gd.addColorStop(0,'#0b1520'); gd.addColorStop(.5,'#0f1e2e'); gd.addColorStop(1,'#060d15');
+  ctx.fillStyle=gd; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(W*.55,0); ctx.lineTo(W,0); ctx.lineTo(W,H*.52); ctx.lineTo(W*.3,0); ctx.fillStyle=cor+'18'; ctx.fill(); ctx.restore();
+  ctx.fillStyle=cor; ctx.fillRect(0,0,W,5);
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(0,5,W,3);
+  ctx.fillStyle=cor; ctx.font='bold 48px Arial Black,sans-serif'; ctx.fillText(empresa==='rodorrica'?'rodorrica':'YFGroup',48,90);
+  ctx.fillStyle='#ffffff55'; ctx.font='14px system-ui'; ctx.fillText(empresa==='rodorrica'?'transporte nacional':'logística · Imperatriz - MA',50,112);
+  ctx.strokeStyle='#ffffff20'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(48,130); ctx.lineTo(W-48,130); ctx.stroke();
+  ctx.fillStyle='#ffffff99'; ctx.font='bold 13px system-ui'; ctx.fillText('EQUIPE DE CONTRATAÇÃO',50,158);
+  ctx.fillStyle='#fff'; ctx.font='bold 88px Arial Black,sans-serif'; ctx.fillText('FRETE',48,250);
+  ctx.fillStyle=cor; ctx.font='italic bold 88px Arial Black,sans-serif'; ctx.fillText('DISPONÍVEL',48,340);
+  const dados=[];
+  if(gv('origem')&&gv('destino')) dados.push({icon:'📍',label:'ROTA',val:`${gv('origem')} → ${gv('destino')}`});
+  if(gv('tipoCarga')) dados.push({icon:'📦',label:'CARGA',val:gv('tipoCarga')});
+  if(gv('localCarreg')) dados.push({icon:'🏭',label:'LOCAL DE CARREGAMENTO',val:gv('localCarreg')});
+  const vts=[...TIPOS_VT]; if(vts.length) dados.push({icon:'🚚',label:'TIPO DE CARROCERIA',val:vts.join(' · ')});
+  if(gv('peso')||gv('pallets')) dados.push({icon:'⚖️',label:'PESO / VOLUME',val:[gv('peso'),gv('pallets')].filter(Boolean).join(' · ')});
+  if(gv('valor')) dados.push({icon:'💰',label:'FRETE',val:gv('valor')});
+  if(gv('pagamento')) dados.push({icon:'💳',label:'PAGAMENTO',val:gv('pagamento')});
+  if(gv('data')) dados.push({icon:'📅',label:'DATA DE COLETA',val:new Date(gv('data')+'T12:00').toLocaleDateString('pt-BR')});
+  let y=390;
+  for(const d of dados.slice(0,7)){
+    rrect(ctx,48,y,W-96,72,10); ctx.fillStyle='#ffffff0a'; ctx.fill(); ctx.strokeStyle='#ffffff12'; ctx.lineWidth=1; ctx.stroke();
+    rrect(ctx,62,y+12,48,48,8); ctx.fillStyle=cor+'22'; ctx.fill();
+    ctx.font='22px serif'; ctx.fillStyle='#fff'; ctx.fillText(d.icon,72,y+43);
+    ctx.fillStyle='#ffffff55'; ctx.font='bold 11px system-ui'; ctx.fillText(d.label,124,y+26);
+    ctx.fillStyle='#fff'; ctx.font='bold 18px system-ui'; ctx.fillText(d.val.length>38?d.val.substring(0,38)+'…':d.val,124,y+50);
+    y+=84;
+  }
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(0,H-90,W,90);
+  ctx.fillStyle='#000'; ctx.font='bold 16px Arial Black,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('COMPROMISSO • SEGURANÇA • AGILIDADE',W/2,H-52);
+  ctx.font='12px system-ui'; ctx.fillStyle='#00000099'; ctx.fillText('LEVANDO SUA CARGA COM SEGURANÇA PARA TODO O BRASIL!',W/2,H-30);
+  ctx.textAlign='left';
+}
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
+function baixarBanner(){ gerarBanner(); const a=document.createElement('a'); a.download=`frete-${gv('origem')||'banner'}.png`.replace(/\s/g,'-').toLowerCase(); a.href=document.getElementById('bcanvas').toDataURL('image/png'); a.click(); }
+
+// ══════════════════════════════════════════════════════════
+// ABA INSTRUÇÕES — DOWNLOAD SCRIPT
+// ══════════════════════════════════════════════════════════
+function baixarScript(){
+  const script=`"""
+YFGroup · Adicionar Motoristas ao Grupo Telegram em Lote
+=========================================================
+pip install telethon
+python adicionar_motoristas.py
+"""
+import asyncio, csv, re, os
+from telethon import TelegramClient, errors
+from telethon.tl.functions.channels import InviteToChannelRequest
+from telethon.tl.functions.contacts import ImportContactsRequest, DeleteContactsRequest
+from telethon.tl.types import InputPhoneContact
+
+API_ID   = 33433628
+API_HASH = '452a1ef4660723299fd45bfbc16e02a6'
+PHONE    = '+5563981970424'
+GROUP_ID = -5076032508
+CSV_FILE = 'contacts280626.csv'
+DELAY    = 4
+MAX_SESS = 50
+FILTRO   = []  # ex: ['sider','bau'] ou [] para todos
+
+TIPOS_RE = [
+    ('sider',re.compile(r'sider',re.I)),('bau',re.compile(r'\\\\bba[uú]\\\\b',re.I)),
+    ('graneleiro',re.compile(r'granel|\\\\bgra\\\\b',re.I)),('gb',re.compile(r'\\\\bgb\\\\b',re.I)),
+    ('bitrem',re.compile(r'bitrem|rodotrem',re.I)),('truck',re.compile(r'\\\\btruck\\\\b',re.I)),
+    ('toco',re.compile(r'\\\\btoco\\\\b',re.I)),('ls',re.compile(r'\\\\bls\\\\b',re.I)),
+]
+PLACA = re.compile(r'\\\\b[A-Z]{2,4}[\\\\dA-Z][A-Z0-9][\\\\dA-Z]{2,3}\\\\b')
+BLOQ  = re.compile(r'bloqueado|vermelho',re.I)
+
+def detectar(n): return [k for k,p in TIPOS_RE if p.search(n)]
+def eh_mot(n): return len(detectar(n))>0 or bool(PLACA.search(n))
+def norm_tel(t):
+    d=re.sub(r'\\\\D','',t)
+    if d.startswith('55') and len(d)>=12: return '+'+d
+    if len(d) in(10,11): return '+55'+d
+    return None
+
+def ler_csv(path):
+    out=[]
+    with open(path,encoding='utf-8') as f:
+        r=csv.DictReader(f)
+        for i,row in enumerate(r):
+            fn=(row.get('First Name') or '').strip()
+            ln=(row.get('Last Name') or '').strip()
+            nome=(fn+' '+ln).strip()
+            if not nome or BLOQ.search(nome) or not eh_mot(nome): continue
+            if FILTRO and not any(t in detectar(nome) for t in FILTRO): continue
+            tel=None
+            for k in range(1,6):
+                v=(row.get(f'Phone {k} - Value') or '').strip()
+                if v: tel=norm_tel(v)
+                if tel: break
+            if not tel: continue
+            out.append({'nome':nome,'fn':fn or nome.split()[0],'ln':ln,'tel':tel})
+    return out
+
+PROG='progresso_adicao.txt'
+def load_prog(): return set(open(PROG).read().splitlines()) if os.path.exists(PROG) else set()
+def save_prog(t): open(PROG,'a').write(t+'\\\\n')
+
+async def main():
+    print('YFGroup · Adicionar Motoristas')
+    todos=ler_csv(CSV_FILE)
+    feitos=load_prog()
+    lote=[c for c in todos if c['tel'] not in feitos][:MAX_SESS]
+    print(f'Total: {len(todos)} | Feitos: {len(feitos)} | Lote: {len(lote)}')
+    if not lote: print('Todos adicionados!'); return
+    input(f'Pressione ENTER para adicionar {len(lote)} motoristas...')
+    async with TelegramClient('rodorrica_session',API_ID,API_HASH) as cl:
+        await cl.start(phone=PHONE)
+        grupo=await cl.get_entity(GROUP_ID)
+        print(f'Grupo: {grupo.title}')
+        ok=0
+        for i,c in enumerate(lote,1):
+            print(f'[{i}/{len(lote)}] {c["nome"][:40]:<40}',end=' ')
+            try:
+                res=await cl(ImportContactsRequest([InputPhoneContact(client_id=i,phone=c['tel'],first_name=c['fn'],last_name=c['ln'])]))
+                if not res.users: print('Não no TG'); save_prog(c['tel']); await asyncio.sleep(DELAY); continue
+                u=res.users[0]
+                await cl(InviteToChannelRequest(grupo,[u]))
+                print(f'OK (@{u.username or "?"})')
+                save_prog(c['tel']); ok+=1
+                try: await cl(DeleteContactsRequest(id=[u]))
+                except: pass
+            except errors.UserAlreadyParticipantError: print('Já no grupo'); save_prog(c['tel'])
+            except errors.FloodWaitError as e: print(f'FloodWait {e.seconds}s'); await asyncio.sleep(e.seconds+5); continue
+            except errors.PeerFloodError: print('Limite atingido. Pare por hoje.'); break
+            except Exception as e: print(f'Erro: {e}')
+            await asyncio.sleep(DELAY)
+        print(f'Adicionados: {ok}')
+
+asyncio.run(main())
+`;
+  const a=document.createElement('a'); a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(script); a.download='adicionar_motoristas.py'; a.click();
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cpTxt(t){ return navigator.clipboard.writeText(t).catch(()=>{ const el=document.createElement('textarea'); el.value=t; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el); }); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+try{ const d=localStorage.getItem('m_ct'); if(d){ CONTATOS=JSON.parse(d); atualizarCnts(); render(); } }catch(e){}
+addBtn('interesse'); addBtn('whatsapp');
+document.getElementById('data').value=new Date().toISOString().split('T')[0];
+renderHist(); renderBtns(); atualizarP(); render();
+</script>
+</body>
+</html>
